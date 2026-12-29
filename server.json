@@ -2,9 +2,9 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.UFriends-IT/mcp",
   "title": "Ufriends Developer API",
-  "description": "Official Ufriends Developer API v1 MCP Server for Nigerian VTU (cheap data, airtime, electricity, cable, exam PINs) and NIN/BVN identity verification.",
+  "description": "Official Ufriends API v1 MCP server for Nigerian VTU (cheap data, bills) & NIN/BVN verification.",
   "websiteUrl": "https://www.ufriends.com.ng/docs/ai-integration",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "repository": {
     "url": "https://github.com/UFriends-IT/mcp",
     "source": "github"
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "@ufriends/mcp",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "transport": {
         "type": "stdio"
       },

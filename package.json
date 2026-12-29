@@ -1,6 +1,6 @@
 {
   "name": "@ufriends/mcp",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "mcpName": "io.github.UFriends-IT/mcp",
   "description": "Official Model Context Protocol (MCP) server for Ufriends Developer API v1 — Nigerian VTU, Cheap Data, Airtime, Bills, NIN/BVN Identity Verification & Sandbox Testing (stdio + hosted Streamable HTTP)",
   "keywords": [
@@ -27,7 +27,7 @@
   "main": "./dist/server.js",
   "types": "./dist/server.d.ts",
   "bin": {
-    "ufriends-mcp": "./dist/bin/stdio.js"
+    "ufriends-mcp": "dist/bin/stdio.js"
   },
   "files": [
     "dist",
@@ -40,7 +40,7 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "build": "node scripts/ensure-spec.mjs && tsc",
+    "build": "node scripts/ensure-spec.mjs && tsc && node -e \"require('fs').chmodSync('dist/bin/stdio.js', 0o755)\"",
     "start:stdio": "node dist/bin/stdio.js",
     "start:http": "node dist/http-server.js",
     "sync:spec": "node scripts/sync-spec.mjs",

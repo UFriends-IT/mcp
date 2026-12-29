@@ -20,7 +20,7 @@ jobs:
       - name: Publish @ufriends/mcp to npm (OIDC)
         run: npm publish --access public --provenance
       - name: Wait for npm registry propagation
-        run: sleep 15
+        run: sleep 25
       - name: Install mcp-publisher CLI
         run: |
           curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
