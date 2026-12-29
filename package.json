@@ -36,10 +36,10 @@
     "server.json"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "node scripts/ensure-spec.mjs && tsc",
     "start:stdio": "node dist/bin/stdio.js",
     "start:http": "node dist/http-server.js",
     "sync:spec": "node scripts/sync-spec.mjs",
