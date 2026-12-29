@@ -1,0 +1,40 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "ng.com.ufriends/mcp",
+  "description": "Official Ufriends Developer API v1 MCP Server for Nigerian VTU (cheap data, airtime, electricity, cable, exam PINs) and NIN/BVN identity verification.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/UFriends-IT/mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@ufriends/mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "UFRIENDS_API_KEY",
+          "description": "Optional Ufriends Sandbox (sk_test_...) or Scoped Live (sk_live_sc_...) API key. Tier 1 docs/schema/fixture tools work with no key.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "UFRIENDS_ALLOW_LIVE_WRITES",
+          "description": "Set to 'true' only if you explicitly want mutating purchase/verification tools to execute against a live wallet.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.ufriends.com.ng/mcp"
+    }
+  ]
+}

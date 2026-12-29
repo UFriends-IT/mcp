@@ -1,0 +1,4402 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
+  "info": {
+    "title": "Ufriends IT Developer API v1",
+    "version": "1.0.0",
+    "summary": "Nigerian VTU (Cheap Data, Airtime, Cable TV, Electricity, Exam PINs), NIN/BVN Identity Verification & Slips, Manual Identity Services, Bulk VTU, Wallet & Signed Webhooks.",
+    "description": "Unified Nigerian VTU and verified identity REST API with zero-debit Sandbox Mode (sk_test_), deterministic NIN/BVN test fixtures, idempotency protection, and HMAC-SHA256 signed webhooks. Full LLM manual: https://www.ufriends.com.ng/llms-full.txt",
+    "termsOfService": "https://www.ufriends.com.ng/terms",
+    "contact": {
+      "name": "Ufriends IT Developer Support",
+      "url": "https://www.ufriends.com.ng/contact"
+    },
+    "x-llms-txt": "https://www.ufriends.com.ng/llms.txt",
+    "x-llms-full-txt": "https://www.ufriends.com.ng/llms-full.txt",
+    "x-ai-integration-guide": "https://www.ufriends.com.ng/docs/ai-integration"
+  },
+  "servers": [
+    {
+      "url": "https://www.ufriends.com.ng",
+      "description": "Production & Sandbox Canonical Host (mode determined by sk_live_ vs sk_test_ Bearer key)"
+    },
+    {
+      "url": "https://api.ufriends.com.ng",
+      "description": "Direct API Host (same /api/v1 routes)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Discovery"
+    },
+    {
+      "name": "Services"
+    },
+    {
+      "name": "Identity"
+    },
+    {
+      "name": "Manual Services"
+    },
+    {
+      "name": "PINs & Recharge Cards"
+    },
+    {
+      "name": "Wallet"
+    },
+    {
+      "name": "Bulk VTU"
+    },
+    {
+      "name": "Webhooks"
+    }
+  ],
+  "paths": {
+    "/api/v1": {
+      "get": {
+        "operationId": "api-discovery",
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Return API metadata, version, available endpoints, rate limits, and webhook event names.",
+        "description": "Public discovery endpoint requiring no API key. Useful for health checks, verifying base URL reachability, and programmatically discovering available v1 endpoint paths and supported webhook events.",
+        "security": [],
+        "x-supports-sandbox": false,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/api-discovery",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/api-discovery.md",
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "API display name (\"Ufriends Developer API\")."
+                    },
+                    "version": {
+                      "type": "string",
+                      "description": "Semantic API version (\"1.0.0\")."
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "Operational status (\"active\")."
+                    },
+                    "endpoints": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Grouped map of Services, Wallet, Identity, and Webhook routes."
+                    },
+                    "serviceTypes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Supported :type values for GET /api/v1/services/:type."
+                    },
+                    "rateLimits": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Documented throughput cap for Vendor keys."
+                    },
+                    "webhookEvents": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "All emitted webhook event names."
+                    },
+                    "aiResources": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Machine-readable OpenAPI 3.1, llms.txt, llms-full.txt, AI integration guide, and Markdown doc URLs."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "name": "Ufriends Developer API",
+                  "version": "1.0.0",
+                  "status": "active",
+                  "baseUrl": "/api/v1",
+                  "serviceTypes": [
+                    "airtime",
+                    "data",
+                    "cable",
+                    "electricity",
+                    "exam",
+                    "data_pin",
+                    "recharge_card"
+                  ],
+                  "rateLimits": {
+                    "vendor": "300 requests/min"
+                  },
+                  "webhookEvents": [
+                    "transaction.success",
+                    "transaction.failed",
+                    "identity.bvn.success",
+                    "identity.bvn.failed",
+                    "identity.nin.success",
+                    "identity.nin.failed",
+                    "manual_service.submitted",
+                    "manual_service.completed",
+                    "manual_service.rejected"
+                  ],
+                  "aiResources": {
+                    "openApi": "https://www.ufriends.com.ng/openapi.json",
+                    "openApiApiPath": "/api/v1/openapi.json",
+                    "llmsTxt": "https://www.ufriends.com.ng/llms.txt",
+                    "llmsFullTxt": "https://www.ufriends.com.ng/llms-full.txt",
+                    "aiIntegrationGuide": "https://www.ufriends.com.ng/docs/ai-integration",
+                    "markdownDocsPattern": "https://www.ufriends.com.ng/docs/{slug}.md",
+                    "mcpEndpoint": "https://www.ufriends.com.ng/mcp",
+                    "mcpPackage": "@ufriends/mcp",
+                    "sdks": {
+                      "node": "@ufriends/sdk",
+                      "python": "ufriends",
+                      "php": "ufriends/sdk"
+                    },
+                    "agentSkillsRepo": "https://github.com/UFriends-IT/agent-skills"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/services/{type}": {
+      "get": {
+        "operationId": "list-services",
+        "tags": [
+          "Services"
+        ],
+        "summary": "List all active sellable plans and live vendor prices for a service category.",
+        "description": "Returns active, funded, deliverable plans for the requested service category along with each plan's numeric serviceId (passed to POST /api/v1/services/purchase). Results are automatically priced at your Vendor wholesale tier and cached for up to 5 minutes.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/list-services",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/list-services.md",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "description": "Service category to list.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "data",
+                "airtime",
+                "cable",
+                "electricity",
+                "exam"
+              ],
+              "description": "Service category to list.",
+              "example": "data"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "true when plans loaded successfully."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Normalized service category."
+                    },
+                    "services": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Array of currently deliverable plans."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "services": [
+                    {
+                      "id": 2464,
+                      "name": "MTN 500MB SME - 2 Days",
+                      "type": "data",
+                      "provider": "MTN",
+                      "code": "500",
+                      "price": 260,
+                      "active": true
+                    },
+                    {
+                      "id": 2465,
+                      "name": "MTN 1GB SME - 7 Days",
+                      "type": "data",
+                      "provider": "MTN",
+                      "code": "1000",
+                      "price": 410,
+                      "active": true
+                    },
+                    {
+                      "id": 2466,
+                      "name": "MTN 2GB SME - 30 Days",
+                      "type": "data",
+                      "provider": "MTN",
+                      "code": "2000",
+                      "price": 830,
+                      "active": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, insufficient balance, or upstream rejection (auto-refunded if debited)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid service type"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "API access is restricted to Vendor accounts. Please upgrade your account.",
+                  "errorCode": 4031
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/services/verify": {
+      "post": {
+        "operationId": "verify-customer",
+        "tags": [
+          "Services"
+        ],
+        "summary": "Validate a Cable TV IUC/smartcard or Electricity meter number before vending.",
+        "description": "Verifies customer account ownership against the upstream utility provider and returns the registered customer name and address. Always call this before purchasing Cable TV or Electricity. With an sk_test_ key, returns an instant mock verification without calling upstream providers.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/verify-customer",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/verify-customer.md",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "cable",
+                      "electricity"
+                    ],
+                    "description": "Utility type to verify.",
+                    "example": "cable"
+                  },
+                  "provider": {
+                    "type": "string",
+                    "description": "Biller or DISCO identifier matching the service provider.",
+                    "example": "dstv"
+                  },
+                  "number": {
+                    "type": "string",
+                    "description": "Customer smartcard / IUC or electricity meter number (min 5 chars).",
+                    "example": "1234567890"
+                  },
+                  "meterType": {
+                    "type": "string",
+                    "enum": [
+                      "prepaid",
+                      "postpaid"
+                    ],
+                    "description": "Required for electricity verification (\"prepaid\" or \"postpaid\").",
+                    "example": "prepaid"
+                  }
+                },
+                "required": [
+                  "type",
+                  "provider",
+                  "number"
+                ]
+              },
+              "example": {
+                "type": "cable",
+                "provider": "dstv",
+                "number": "1234567890",
+                "meterType": "prepaid"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "true when verification call completed."
+                    },
+                    "valid": {
+                      "type": "boolean",
+                      "description": "true when customer number is confirmed active."
+                    },
+                    "customerName": {
+                      "type": "string",
+                      "description": "Account holder name registered with the biller."
+                    },
+                    "address": {
+                      "type": "string",
+                      "description": "Customer service address (electricity meters)."
+                    },
+                    "accessToken": {
+                      "type": "string",
+                      "description": "Optional provider verification token when returned."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "valid": true,
+                  "customerName": "TEST CUSTOMER (SANDBOX)",
+                  "address": "123 Sandbox Lane",
+                  "message": "Sandbox verification successful."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, insufficient balance, or upstream rejection (auto-refunded if debited)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid smartcard or meter number"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "API key required",
+                  "errorCode": 4001
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "API access is restricted to Vendor accounts. Please upgrade your account.",
+                  "errorCode": 4031
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/services/purchase": {
+      "post": {
+        "operationId": "purchase-service",
+        "tags": [
+          "Services"
+        ],
+        "summary": "Vend Airtime, Data, Cable TV, Electricity, or Exam PINs without a transaction PIN.",
+        "description": "Executes a VTU purchase for any active serviceId returned by GET /api/v1/services/:type. No transaction PIN is required — your Bearer API key authorizes the debit. When using an sk_test_ key, returns an instant simulated response with zero wallet deduction and fires a simulated transaction.success webhook (isTest: true). Failed live deliveries are automatically refunded.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": true,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/purchase-service",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/purchase-service.md",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "serviceId": {
+                    "type": "number",
+                    "description": "Numeric ID of the active service plan from GET /api/v1/services/:type.",
+                    "example": 2465
+                  },
+                  "recipient": {
+                    "type": "string",
+                    "description": "Recipient phone number (or customer phone for utility/exam orders).",
+                    "example": "08031234567"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "description": "Amount in NGN (used for airtime/electricity; must be positive for all services).",
+                    "example": 410
+                  },
+                  "networkType": {
+                    "type": "string",
+                    "enum": [
+                      "VTU",
+                      "Share",
+                      "Momo"
+                    ],
+                    "description": "Airtime vending channel (airtime orders only).",
+                    "example": "VTU"
+                  },
+                  "iucNumber": {
+                    "type": "string",
+                    "description": "Required when purchasing Cable TV subscriptions."
+                  },
+                  "meterNumber": {
+                    "type": "string",
+                    "description": "Required when purchasing Electricity tokens."
+                  },
+                  "meterType": {
+                    "type": "string",
+                    "enum": [
+                      "prepaid",
+                      "postpaid"
+                    ],
+                    "description": "Meter classification for Electricity orders."
+                  },
+                  "quantity": {
+                    "type": "number",
+                    "description": "Quantity for Exam PINs or multi-unit orders (default: 1).",
+                    "example": 1
+                  }
+                },
+                "required": [
+                  "serviceId",
+                  "recipient",
+                  "amount"
+                ]
+              },
+              "example": {
+                "serviceId": 2465,
+                "recipient": "08031234567",
+                "amount": 410,
+                "networkType": "VTU",
+                "quantity": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "true when order succeeded or entered pending reconciliation."
+                    },
+                    "reference": {
+                      "type": "string",
+                      "description": "Unique Ufriends transaction reference for tracking/reconciliation."
+                    },
+                    "serviceName": {
+                      "type": "string",
+                      "description": "Purchased plan label."
+                    },
+                    "amount": {
+                      "type": "number",
+                      "description": "Debited amount in NGN."
+                    },
+                    "newBalance": {
+                      "type": "number",
+                      "description": "Wallet balance immediately after transaction."
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "Canonical status: \"success\" | \"pending\" | \"failed\"."
+                    },
+                    "token": {
+                      "type": "string",
+                      "description": "Prepaid electricity meter token (electricity purchases only)."
+                    },
+                    "pin": {
+                      "type": "string",
+                      "description": "Result checker e-PIN (exam purchases only)."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "reference": "TEST-TXN-8b3d1e4a-92c0-4a1f-b7a2-1c9844e0a912",
+                  "serviceName": "MTN 1GB SME - 7 Days",
+                  "amount": 410,
+                  "newBalance": 14590,
+                  "status": "success",
+                  "message": "Sandbox transaction successful. No funds were deducted."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, insufficient balance, or upstream rejection (auto-refunded if debited)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Insufficient wallet balance"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "API access is restricted to Vendor accounts. Please upgrade your account.",
+                  "errorCode": 4031
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/pricing": {
+      "get": {
+        "operationId": "identity-pricing",
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Fetch live Vendor pricing and availability for BVN and NIN slips.",
+        "description": "Returns your current Vendor tier prices (in NGN) and active availability flags for BVN regular slips and NIN regular, standard, and premium slips.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/identity-pricing",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/identity-pricing.md",
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "true when pricing loaded."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "pricing": {
+                    "bvn": {
+                      "slipType": "regular",
+                      "price": 200,
+                      "available": true
+                    },
+                    "nin": {
+                      "regular": {
+                        "price": 180,
+                        "available": true
+                      },
+                      "standard": {
+                        "price": 250,
+                        "available": true
+                      },
+                      "premium": {
+                        "price": 350,
+                        "available": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "API access is restricted to Vendor accounts. Please upgrade your account.",
+                  "errorCode": 4031
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/bvn": {
+      "post": {
+        "operationId": "verify-bvn",
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Verify an 11-digit Nigerian BVN and generate a downloadable verified BVN PDF slip.",
+        "description": "Validates an 11-digit Bank Verification Number, returns structured demographic fields plus a downloadable PDF slip URL, and fires an identity.bvn.success (or identity.bvn.failed) webhook. Automatically refunds your wallet on verification failure. In Sandbox mode (sk_test_), use 22222222222 for success + watermarked sample slip PDF, 00000000000 for 404 Not Found, or 99999999999 for 400 failed simulation.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": true,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/verify-bvn",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/verify-bvn.md",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bvn": {
+                    "type": "string",
+                    "description": "Exactly 11 numeric digits. Sandbox triggers: 22222222222 (verified), 00000000000 (not found), 99999999999 (failed).",
+                    "example": "22222222222"
+                  },
+                  "slipType": {
+                    "type": "string",
+                    "enum": [
+                      "regular"
+                    ],
+                    "description": "BVN slip layout format (default: \"regular\").",
+                    "example": "regular"
+                  }
+                },
+                "required": [
+                  "bvn"
+                ]
+              },
+              "example": {
+                "bvn": "22222222222",
+                "slipType": "regular"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "true when BVN verification succeeded."
+                    },
+                    "reference": {
+                      "type": "string",
+                      "description": "Unique verification reference (e.g. BVN-API-...)."
+                    },
+                    "newBalance": {
+                      "type": "number",
+                      "description": "Wallet balance after deduction."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "reference": "TEST-BVN-7f2e91c4-41d0-4f88-a2b1-90ef1120c8d1",
+                  "newBalance": 14590,
+                  "report": {
+                    "firstName": "JOHN",
+                    "lastName": "DOE",
+                    "bvn": "22222222222",
+                    "pdfUrl": "https://www.ufriends.com.ng/api/reports/sandbox/sample-bvn.pdf"
+                  },
+                  "message": "Sandbox transaction successful. No funds were deducted."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, insufficient balance, or upstream rejection (auto-refunded if debited)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "BVN must be exactly 11 digits"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "API access is restricted to Vendor accounts. Please upgrade your account.",
+                  "errorCode": 4031
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/nin": {
+      "post": {
+        "operationId": "verify-nin",
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Verify a Nigerian NIN by NIN number or phone number and generate a PDF slip.",
+        "description": "Looks up verified NIMC identity records using either an 11-digit NIN (lookupMethod: \"nin\") or a linked Nigerian phone number (lookupMethod: \"phone\"), generates a Regular, Standard, or Premium PDF slip, and triggers identity.nin.success webhooks. Automatically refunds on failure. In Sandbox mode (sk_test_), use 12345678901 (or phone 08030001234) for verified + sample PDF, 00000000000 / 08000000000 for 404 Not Found, or 99999999999 / 08099999999 for 400 failed simulation.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": true,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/verify-nin",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/verify-nin.md",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lookupMethod": {
+                    "type": "string",
+                    "enum": [
+                      "nin",
+                      "phone"
+                    ],
+                    "description": "Lookup key mode: \"nin\" (default) or \"phone\".",
+                    "example": "nin"
+                  },
+                  "nin": {
+                    "type": "string",
+                    "description": "Required when lookupMethod is \"nin\". Sandbox triggers: 12345678901 (verified), 00000000000 (not found), 99999999999 (failed).",
+                    "example": "12345678901"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "description": "Required when lookupMethod is \"phone\" (10–14 characters)."
+                  },
+                  "slipType": {
+                    "type": "string",
+                    "enum": [
+                      "regular",
+                      "standard",
+                      "premium"
+                    ],
+                    "description": "Output NIN slip template format.",
+                    "example": "regular"
+                  }
+                }
+              },
+              "example": {
+                "lookupMethod": "nin",
+                "nin": "12345678901",
+                "slipType": "regular"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "true when NIN slip generation succeeded."
+                    },
+                    "reference": {
+                      "type": "string",
+                      "description": "Unique transaction reference (e.g. NIN-API-...)."
+                    },
+                    "newBalance": {
+                      "type": "number",
+                      "description": "Wallet balance after deduction."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "reference": "TEST-NIN-5c4d3e2f-10a8-49f1-82d0-09ab2144e6f0",
+                  "newBalance": 14590,
+                  "report": {
+                    "firstName": "JANE",
+                    "lastName": "DOE",
+                    "nin": "12345678901",
+                    "pdfUrl": "https://www.ufriends.com.ng/api/reports/sandbox/sample-nin.pdf"
+                  },
+                  "message": "Sandbox transaction successful. No funds were deducted."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, insufficient balance, or upstream rejection (auto-refunded if debited)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Either nin or phone is required"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "API access is restricted to Vendor accounts. Please upgrade your account.",
+                  "errorCode": 4031
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/balance": {
+      "get": {
+        "operationId": "wallet-balance",
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Retrieve current main wallet balance, referral wallet, and dedicated virtual account.",
+        "description": "Returns your live main wallet balance, referral earnings balance, combined total, and dedicated bank virtual account details for automated top-ups. Responses are never cached (Cache-Control: no-store).",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/wallet-balance",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/wallet-balance.md",
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "true on success."
+                    },
+                    "wallet": {
+                      "type": "number",
+                      "description": "Available spending balance in NGN."
+                    },
+                    "refWallet": {
+                      "type": "number",
+                      "description": "Referral commission balance in NGN."
+                    },
+                    "total": {
+                      "type": "number",
+                      "description": "Combined wallet + refWallet total."
+                    },
+                    "virtualAccount": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Dedicated bank funding account { bankName, accountNumber, accountName }."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "wallet": 14590,
+                  "refWallet": 420,
+                  "total": 15010,
+                  "virtualAccount": {
+                    "bankName": "Palmpay",
+                    "accountNumber": "8101234567",
+                    "accountName": "UFRIENDS VENDOR"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "API access is restricted to Vendor accounts. Please upgrade your account.",
+                  "errorCode": 4031
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/transactions": {
+      "get": {
+        "operationId": "list-transactions",
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Paginate and filter your wallet transaction ledger.",
+        "description": "Lists transactions ordered newest-first with offset pagination (max limit 100) and optional filters by service type, canonical status code (0=success, 1=pending, 2=failed, 3=refunded), ISO date bounds, and keyword search.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/list-transactions",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/list-transactions.md",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Number of records to return (default 50, max 100).",
+            "schema": {
+              "type": "number",
+              "description": "Number of records to return (default 50, max 100).",
+              "example": "20"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Pagination offset.",
+            "schema": {
+              "type": "number",
+              "description": "Pagination offset.",
+              "example": "0"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Filter by transaction type.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "",
+                "data",
+                "airtime",
+                "cable",
+                "electricity",
+                "exam",
+                "funding"
+              ],
+              "description": "Filter by transaction type."
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "0=success, 1=pending, 2=failed, 3=refunded.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "",
+                "0",
+                "1",
+                "2",
+                "3"
+              ],
+              "description": "0=success, 1=pending, 2=failed, 3=refunded."
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "required": false,
+            "description": "ISO start date (inclusive).",
+            "schema": {
+              "type": "string",
+              "description": "ISO start date (inclusive)."
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "required": false,
+            "description": "ISO end date (inclusive).",
+            "schema": {
+              "type": "string",
+              "description": "ISO end date (inclusive)."
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Case-insensitive substring search across reference, serviceName, and description.",
+            "schema": {
+              "type": "string",
+              "description": "Case-insensitive substring search across reference, serviceName, and description."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "true on success."
+                    },
+                    "transactions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Matching transaction items."
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "{ total, limit, offset } pagination metadata."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "transactions": [
+                    {
+                      "reference": "3f4a1b2c-a1b2-4e78-91c2-55a1d990b211",
+                      "serviceName": "MTN 1GB SME - 7 Days",
+                      "description": "MTN 1GB SME - 7 Days purchase for 08031234567",
+                      "amount": -410,
+                      "status": 0,
+                      "statusLabel": "success",
+                      "type": "data",
+                      "oldBalance": 15000,
+                      "newBalance": 14590,
+                      "date": "2026-12-29T10:19:42.994Z"
+                    }
+                  ],
+                  "pagination": {
+                    "total": 142,
+                    "limit": 20,
+                    "offset": 0
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, insufficient balance, or upstream rejection (auto-refunded if debited)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid status filter"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "API access is restricted to Vendor accounts. Please upgrade your account.",
+                  "errorCode": 4031
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/transactions/{reference}": {
+      "get": {
+        "operationId": "get-transaction",
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Query authoritative status and details for a single transaction reference.",
+        "description": "Fetches a single transaction belonging to your account by its unique reference. Use this endpoint to reconcile pending transactions (status = 1) or verify refunds after network timeouts.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/get-transaction",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/get-transaction.md",
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "description": "Exact transaction reference returned from a purchase or identity call.",
+            "schema": {
+              "type": "string",
+              "description": "Exact transaction reference returned from a purchase or identity call.",
+              "example": "3f4a1b2c-a1b2-4e78-91c2-55a1d990b211"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "true when transaction is found."
+                    },
+                    "transaction": {
+                      "type": "string",
+                      "description": "Full transaction object including status, statusLabel, balances, and pinContent if applicable."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "transaction": {
+                    "reference": "3f4a1b2c-a1b2-4e78-91c2-55a1d990b211",
+                    "serviceName": "MTN 1GB SME - 7 Days",
+                    "amount": -410,
+                    "status": 0,
+                    "statusLabel": "success",
+                    "oldBalance": 15000,
+                    "newBalance": 14590,
+                    "date": "2026-12-29T10:19:42.994Z"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "API access is restricted to Vendor accounts. Please upgrade your account.",
+                  "errorCode": 4031
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource, plan, or report not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Transaction not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhook/configure": {
+      "post": {
+        "operationId": "configure-webhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Register or update your public HTTPS webhook URL and generate an HMAC-SHA256 secret.",
+        "description": "Saves your webhook callback URL after verifying it resolves to a public internet address (private/loopback IPs are rejected for SSRF safety). Returns a freshly generated 64-character hex secretKey used to verify X-Ufriends-Signature headers.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/configure-webhook",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/configure-webhook.md",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "webhookUrl": {
+                    "type": "string",
+                    "description": "Publicly reachable HTTPS endpoint that accepts POST JSON payloads.",
+                    "example": "https://example.com/webhooks/ufriends"
+                  }
+                },
+                "required": [
+                  "webhookUrl"
+                ]
+              },
+              "example": {
+                "webhookUrl": "https://example.com/webhooks/ufriends"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "true when saved."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Confirmation message."
+                    },
+                    "secretKey": {
+                      "type": "string",
+                      "description": "64-char hex HMAC-SHA256 signing secret. Store securely in env vars."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "message": "Webhook configured successfully",
+                  "secretKey": "<64-char-hex-webhook-signing-secret>"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, insufficient balance, or upstream rejection (auto-refunded if debited)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "webhookUrl is required"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "API access is restricted to Vendor accounts. Please upgrade your account.",
+                  "errorCode": 4031
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhook/config": {
+      "get": {
+        "operationId": "get-webhook-config",
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Retrieve your currently configured webhook URL, signing secret, and status.",
+        "description": "Returns your saved webhook configuration or null if no webhook URL has been registered yet.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/get-webhook-config",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/get-webhook-config.md",
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "true on success."
+                    },
+                    "config": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": true,
+                      "description": "{ webhookUrl, secretKey, isActive } or null."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "config": {
+                    "webhookUrl": "https://example.com/webhooks/ufriends",
+                    "secretKey": "<64-char-hex-webhook-signing-secret>",
+                    "isActive": true
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "API access is restricted to Vendor accounts. Please upgrade your account.",
+                  "errorCode": 4031
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhook/test": {
+      "post": {
+        "operationId": "test-webhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Dispatch a signed test event to your registered webhook URL.",
+        "description": "Sends a POST request containing { event: \"test\", data: { message, timestamp } } signed with X-Ufriends-Signature (HMAC-SHA256) to your configured webhook URL and records the attempt in your delivery logs.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/test-webhook",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/test-webhook.md",
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "true when your endpoint responded with HTTP 2xx."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Delivery status message."
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP status code returned by your webhook endpoint."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "message": "Test webhook sent successfully",
+                  "statusCode": 200
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, insufficient balance, or upstream rejection (auto-refunded if debited)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Webhook test failed: your endpoint returned HTTP 500.",
+                  "statusCode": 500
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource, plan, or report not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Webhook not configured"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhook/regenerate-secret": {
+      "post": {
+        "operationId": "regenerate-webhook-secret",
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Rotate your HMAC-SHA256 webhook signing secret immediately.",
+        "description": "Replaces your webhook signing secret with a new 64-character hex string without altering your webhookUrl. Update your server environment variable right away to continue validating X-Ufriends-Signature headers.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/regenerate-webhook-secret",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/regenerate-webhook-secret.md",
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "true on rotation."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Confirmation message."
+                    },
+                    "secretKey": {
+                      "type": "string",
+                      "description": "New 64-character hex HMAC-SHA256 secret."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "message": "Webhook secret regenerated",
+                  "secretKey": "<new-64-char-hex-webhook-signing-secret>"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "API access is restricted to Vendor accounts. Please upgrade your account.",
+                  "errorCode": 4031
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource, plan, or report not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Webhook not configured"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhook/logs": {
+      "get": {
+        "operationId": "webhook-logs",
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Inspect recent webhook delivery attempts, HTTP status codes, and response snippets.",
+        "description": "Returns your most recent webhook deliveries ordered newest-first (default 20, max 100) so you can debug signature mismatches, timeouts, or non-2xx responses from your receiver.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/webhook-logs",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/webhook-logs.md",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Number of delivery log entries to return (max 100).",
+            "schema": {
+              "type": "number",
+              "description": "Number of delivery log entries to return (max 100).",
+              "example": "20"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "true on success."
+                    },
+                    "logs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Delivery history entries including event, url, statusCode, payload, response, success, and createdAt."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "logs": [
+                    {
+                      "id": 412,
+                      "event": "transaction.success",
+                      "url": "https://example.com/webhooks/ufriends",
+                      "statusCode": 200,
+                      "response": "OK",
+                      "success": true,
+                      "createdAt": "2026-12-29T10:19:44.120Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "API access is restricted to Vendor accounts. Please upgrade your account.",
+                  "errorCode": 4031
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/reports": {
+      "get": {
+        "operationId": "list-identity-reports",
+        "tags": [
+          "Identity"
+        ],
+        "summary": "List your past NIN or BVN verification reports with authenticated slip download URLs.",
+        "description": "Requires a Live API key (sk_live_). Returns paginated report summaries strictly scoped to the authenticated vendor account. Never exposes raw cloud storage keys; use the returned downloadUrl with Bearer auth to stream PDFs.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": false,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/list-identity-reports",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/list-identity-reports.md",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Report type (\"nin\" or \"bvn\"). Defaults to \"nin\".",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nin",
+                "bvn"
+              ],
+              "description": "Report type (\"nin\" or \"bvn\"). Defaults to \"nin\".",
+              "example": "nin"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number (1-indexed).",
+            "schema": {
+              "type": "number",
+              "description": "Page number (1-indexed).",
+              "example": "1"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Records per page (1–100).",
+            "schema": {
+              "type": "number",
+              "description": "Records per page (1–100).",
+              "example": "10"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when query succeeded."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "\"nin\" or \"bvn\"."
+                    },
+                    "reports": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Paginated report summaries with downloadUrl (null if quarantined)."
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Pagination metadata (total, page, limit, pages)."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "type": "nin",
+                  "reports": [
+                    {
+                      "id": 1402,
+                      "transactionRef": "NIN-API-4F1A2C9B8E10D2A1",
+                      "ninNumber": "12345678901",
+                      "slipType": "premium",
+                      "firstName": "JANE",
+                      "surname": "DOE",
+                      "status": "VERIFIED",
+                      "downloadUrl": "/api/v1/identity/slips/nin/1402/download",
+                      "createdAt": "2026-12-29T10:12:00.000Z"
+                    }
+                  ],
+                  "pagination": {
+                    "total": 1,
+                    "page": 1,
+                    "limit": 10,
+                    "pages": 1
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "errorCode": 4033,
+                  "message": "Sandbox keys (sk_test_) cannot access or modify live production resources. Use your live API key (sk_live_)."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/reports/{type}/{id}": {
+      "get": {
+        "operationId": "get-identity-report",
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Retrieve details and authenticated slip download URL for a single owned NIN or BVN report.",
+        "description": "Requires a Live API key (sk_live_). Strictly verifies report ownership and returns metadata along with an authenticated downloadUrl.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": false,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/get-identity-report",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/get-identity-report.md",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "description": "Report type (\"nin\" or \"bvn\").",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nin",
+                "bvn"
+              ],
+              "description": "Report type (\"nin\" or \"bvn\").",
+              "example": "nin"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Numeric report ID.",
+            "schema": {
+              "type": "number",
+              "description": "Numeric report ID.",
+              "example": "1402"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when report is found."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "\"nin\" or \"bvn\"."
+                    },
+                    "report": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Owned identity report fields with authenticated downloadUrl."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "type": "nin",
+                  "report": {
+                    "id": 1402,
+                    "transactionRef": "NIN-API-4F1A2C9B8E10D2A1",
+                    "ninNumber": "12345678901",
+                    "slipType": "premium",
+                    "firstName": "JANE",
+                    "surname": "DOE",
+                    "status": "VERIFIED",
+                    "downloadUrl": "/api/v1/identity/slips/nin/1402/download"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "errorCode": 4033,
+                  "message": "Sandbox keys (sk_test_) cannot access or modify live production resources. Use your live API key (sk_live_)."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource, plan, or report not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "NIN report not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/slips/{type}/{reportId}/download": {
+      "get": {
+        "operationId": "download-identity-slip",
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Stream a verified NIN or BVN slip PDF by report ID with strict ownership, quarantine, and anti-cache headers.",
+        "description": "Requires a Live API key (sk_live_). Streams application/pdf directly through Ufriends API with Cache-Control: private, no-store and X-Content-Type-Options: nosniff. Quarantined SUSPECT_SOURCE slips return HTTP 409.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": false,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/download-identity-slip",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/download-identity-slip.md",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "description": "Slip type (\"nin\" or \"bvn\").",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nin",
+                "bvn"
+              ],
+              "description": "Slip type (\"nin\" or \"bvn\").",
+              "example": "nin"
+            }
+          },
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "description": "Numeric report ID.",
+            "schema": {
+              "type": "number",
+              "description": "Numeric report ID.",
+              "example": "1402"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to force Content-Disposition: attachment.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "",
+                "1"
+              ],
+              "description": "Set to 1 to force Content-Disposition: attachment.",
+              "example": "1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "errorCode": 4033,
+                  "message": "Sandbox keys (sk_test_) cannot access or modify live production resources. Use your live API key (sk_live_)."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource, plan, or report not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "NIN slip not found or access denied"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict, idempotency conflict, or active identity modification lock",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "This slip was generated from the wrong identity document and is under review. Contact support for a corrected copy."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/slips/by-ref/{reference}/download": {
+      "get": {
+        "operationId": "download-identity-slip-by-ref",
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Stream an owned NIN, BVN, or approved BVN Retrieval slip PDF (or sandbox sample slip for TEST-* refs).",
+        "description": "Verifies transaction/report ownership, enforces SUSPECT_SOURCE 409 quarantine, and verifies paid non-refunded status before any fallback BVN_RETRIEVAL generation. With sk_test_, only synthetic TEST-BVN-* / TEST-NIN-* references from Sandbox return a watermarked sample slip PDF; any live reference still returns 403 (4033).",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/download-identity-slip-by-ref",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/download-identity-slip-by-ref.md",
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "description": "Transaction reference (NIN-API-*, BVN-API-*, or MS-API-*).",
+            "schema": {
+              "type": "string",
+              "description": "Transaction reference (NIN-API-*, BVN-API-*, or MS-API-*).",
+              "example": "NIN-API-4F1A2C9B8E10D2A1"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to force Content-Disposition: attachment.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "",
+                "1"
+              ],
+              "description": "Set to 1 to force Content-Disposition: attachment.",
+              "example": "1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "errorCode": 4033,
+                  "message": "Sandbox keys (sk_test_) cannot access or modify live production resources. Use your live API key (sk_live_)."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource, plan, or report not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "No slip found for this transaction"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manual-services/pricing": {
+      "get": {
+        "operationId": "manual-services-pricing",
+        "tags": [
+          "Manual Services"
+        ],
+        "summary": "List vendor pricing and active status for NIN/BVN modification, BVN retrieval, IPE clearance, and more.",
+        "description": "Returns active flags and vendor-tier prices across all manual government and identity modification service types and sub-types.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/manual-services-pricing",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/manual-services-pricing.md",
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when pricing loaded."
+                    },
+                    "availability": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Active flag per serviceType."
+                    },
+                    "prices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Array of { serviceType, subType, price, available }."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "availability": {
+                    "BVN_MODIFICATION": true,
+                    "BVN_RETRIEVAL": true,
+                    "NIN_MODIFICATION": true,
+                    "IPE_CLEARANCE": true
+                  },
+                  "prices": [
+                    {
+                      "serviceType": "BVN_RETRIEVAL",
+                      "subType": "regular",
+                      "price": 1500,
+                      "available": true
+                    },
+                    {
+                      "serviceType": "NIN_MODIFICATION",
+                      "subType": "change_name",
+                      "price": 12000,
+                      "available": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manual-services/upload-id": {
+      "post": {
+        "operationId": "manual-services-upload-id",
+        "tags": [
+          "Manual Services"
+        ],
+        "summary": "Upload a JPEG, PNG, WEBP, or PDF identification document (max 5 MB) bound strictly to your account.",
+        "description": "Accepts multipart/form-data with field name \"file\". Binds upload ownership to your account ([SEC-L1]) and returns filePath (pass inside details when submitting a manual service request) plus a short-lived signed viewPath.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": false,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/manual-services-upload-id",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/manual-services-upload-id.md",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "JPEG, PNG, WEBP, or PDF document (max 5 MB) uploaded as multipart/form-data."
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when file was stored securely."
+                    },
+                    "filePath": {
+                      "type": "string",
+                      "description": "Bare internal path to pass in POST /api/v1/manual-services/submit details."
+                    },
+                    "viewPath": {
+                      "type": "string",
+                      "description": "Short-lived HMAC-signed preview link."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "filePath": "/api/uploads/manual-ids/id-1798549000000-a1b2c3d4.pdf",
+                  "viewPath": "/api/uploads/manual-ids/id-1798549000000-a1b2c3d4.pdf?exp=1798550800&sig=..."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, insufficient balance, or upstream rejection (auto-refunded if debited)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Only image (JPEG, PNG, WEBP) or PDF files allowed"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "errorCode": 4033,
+                  "message": "Sandbox keys (sk_test_) cannot access or modify live production resources. Use your live API key (sk_live_)."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manual-services/submit": {
+      "post": {
+        "operationId": "manual-services-submit",
+        "tags": [
+          "Manual Services"
+        ],
+        "summary": "Submit NIN/BVN modification, BVN retrieval, NIN validation, IPE clearance, or other manual requests.",
+        "description": "Debits the configured vendor price atomically, validates supporting document ownership ([SEC-L1]), triggers instant BVN retrieval when available, sets in-flight identity modification locks, and dispatches webhooks. Supports Sandbox (sk_test_) with ₦0 debit.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": true,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/manual-services-submit",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/manual-services-submit.md",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "serviceType": {
+                    "type": "string",
+                    "enum": [
+                      "BVN_RETRIEVAL",
+                      "BVN_MODIFICATION",
+                      "NIN_MODIFICATION",
+                      "NIN_VALIDATION",
+                      "IPE_CLEARANCE",
+                      "IPE_MODIFICATION",
+                      "VNIN_NIBSS",
+                      "BVN_ANDROID",
+                      "POS_REQUEST",
+                      "LOAN_REQUEST"
+                    ],
+                    "description": "Target manual service category.",
+                    "example": "BVN_RETRIEVAL"
+                  },
+                  "subType": {
+                    "type": "string",
+                    "description": "Optional sub-type for pricing & validation.",
+                    "example": "regular"
+                  },
+                  "details": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "Service-specific payload fields and uploaded document paths.",
+                    "example": {
+                      "phoneNumber": "08031234567",
+                      "slipType": "regular"
+                    }
+                  }
+                },
+                "required": [
+                  "serviceType",
+                  "details"
+                ]
+              },
+              "example": {
+                "serviceType": "BVN_RETRIEVAL",
+                "subType": "regular",
+                "details": {
+                  "phoneNumber": "08031234567",
+                  "slipType": "regular"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when request was accepted or fulfilled."
+                    },
+                    "requestId": {
+                      "type": "number",
+                      "description": "Created ManualServiceRequest ID."
+                    },
+                    "reference": {
+                      "type": "string",
+                      "description": "Transaction reference (MS-API-*)."
+                    },
+                    "newBalance": {
+                      "type": "number",
+                      "description": "Updated wallet balance in NGN."
+                    },
+                    "report": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Included immediately when BVN_RETRIEVAL succeeds automatically."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "requestId": 581,
+                  "reference": "MS-API-8C12F9A401",
+                  "transRef": "MS-API-8C12F9A401",
+                  "amount": 1500,
+                  "newBalance": 13500,
+                  "message": "Manual service request submitted successfully."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, insufficient balance, or upstream rejection (auto-refunded if debited)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Enter the 11-digit phone number registered with the BVN."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict, idempotency conflict, or active identity modification lock",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "code": "MODIFICATION_IN_PROGRESS",
+                  "message": "A BVN modification for this BVN is still in progress."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manual-services/history": {
+      "get": {
+        "operationId": "manual-services-history",
+        "tags": [
+          "Manual Services"
+        ],
+        "summary": "List your submitted manual service requests with pagination and short-lived signed document links.",
+        "description": "Requires a Live API key (sk_live_). Supports optional comma-separated service type filtering via ?types=.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": false,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/manual-services-history",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/manual-services-history.md",
+        "parameters": [
+          {
+            "name": "types",
+            "in": "query",
+            "required": false,
+            "description": "Optional comma-separated serviceType filter.",
+            "schema": {
+              "type": "string",
+              "description": "Optional comma-separated serviceType filter."
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number.",
+            "schema": {
+              "type": "number",
+              "description": "Page number.",
+              "example": "1"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Items per page (1–100).",
+            "schema": {
+              "type": "number",
+              "description": "Items per page (1–100).",
+              "example": "20"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when history loaded."
+                    },
+                    "requests": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Owned requests with signed proofUrl and details links."
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Pagination totals."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "requests": [
+                    {
+                      "id": 581,
+                      "serviceType": "BVN_RETRIEVAL",
+                      "status": 1,
+                      "transRef": "MS-API-8C12F9A401",
+                      "amount": 1500
+                    }
+                  ],
+                  "pagination": {
+                    "total": 1,
+                    "page": 1,
+                    "limit": 20,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "errorCode": 4033,
+                  "message": "Sandbox keys (sk_test_) cannot access or modify live production resources. Use your live API key (sk_live_)."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manual-services/{id}": {
+      "get": {
+        "operationId": "manual-services-get",
+        "tags": [
+          "Manual Services"
+        ],
+        "summary": "Fetch current processing status, admin note, and signed proof URL for a single manual request.",
+        "description": "Requires a Live API key (sk_live_). Strictly verifies ownership by userId.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": false,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/manual-services-get",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/manual-services-get.md",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Manual service request ID.",
+            "schema": {
+              "type": "number",
+              "description": "Manual service request ID.",
+              "example": "581"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when found."
+                    },
+                    "request": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "ManualServiceRequest with signed proofUrl."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "request": {
+                    "id": 581,
+                    "serviceType": "BVN_RETRIEVAL",
+                    "status": 1,
+                    "transRef": "MS-API-8C12F9A401",
+                    "adminNote": "Completed"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource, plan, or report not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Manual service request not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manual-services/{id}/proof": {
+      "get": {
+        "operationId": "manual-services-proof",
+        "tags": [
+          "Manual Services"
+        ],
+        "summary": "Retrieve a fresh short-lived signed proof URL and admin note for a completed manual service request.",
+        "description": "Requires a Live API key (sk_live_). Re-signs the proof document link on demand with a 30-minute HMAC expiry.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": false,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/manual-services-proof",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/manual-services-proof.md",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Manual service request ID.",
+            "schema": {
+              "type": "number",
+              "description": "Manual service request ID.",
+              "example": "581"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when found."
+                    },
+                    "proofUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Short-lived signed URL or authenticated slip download endpoint."
+                    },
+                    "status": {
+                      "type": "number",
+                      "description": "0=pending, 1=approved/completed, 2=rejected, 3=processing."
+                    },
+                    "adminNote": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Completion or rejection note from admin."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "requestId": 581,
+                  "reference": "MS-API-8C12F9A401",
+                  "status": 1,
+                  "proofUrl": "/api/uploads/manual-proof/proof.pdf?exp=...&sig=...",
+                  "adminNote": "Completed"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource, plan, or report not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Manual service request not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pins/available/{serviceId}": {
+      "get": {
+        "operationId": "pins-available",
+        "tags": [
+          "PINs & Recharge Cards"
+        ],
+        "summary": "Check physical PIN stock or API-vending fallback availability for an exam, data PIN, or ePIN service.",
+        "description": "Returns available inventory count and whether the service falls back to instant upstream API vending when local stock is 0.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/pins-available",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/pins-available.md",
+        "parameters": [
+          {
+            "name": "serviceId",
+            "in": "path",
+            "required": true,
+            "description": "Numeric Service ID.",
+            "schema": {
+              "type": "number",
+              "description": "Numeric Service ID.",
+              "example": "101"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when service exists."
+                    },
+                    "serviceId": {
+                      "type": "number",
+                      "description": "Queried service ID."
+                    },
+                    "available": {
+                      "type": "number",
+                      "description": "Available PIN quantity."
+                    },
+                    "isApiVending": {
+                      "type": "boolean",
+                      "description": "True when fulfilled via upstream API vending."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "serviceId": 101,
+                  "available": 100,
+                  "isApiVending": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource, plan, or report not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Service not found or inactive"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pins/purchase": {
+      "post": {
+        "operationId": "pins-purchase",
+        "tags": [
+          "PINs & Recharge Cards"
+        ],
+        "summary": "Purchase WAEC, NECO, JAMB, or Data PINs with atomic stock claim, API fallback, and idempotency support.",
+        "description": "Claims local PIN stock atomically ([SEC-L3]) or falls back to upstream API vending for exam/data_pin/recharge_card services. Pass an optional UUID idempotencyKey to safely replay network retries without double-charging.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": true,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/pins-purchase",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/pins-purchase.md",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "serviceId": {
+                    "type": "number",
+                    "description": "Numeric PIN Service ID.",
+                    "example": 101
+                  },
+                  "quantity": {
+                    "type": "number",
+                    "description": "Number of PINs (1–20).",
+                    "example": 1
+                  },
+                  "businessName": {
+                    "type": "string",
+                    "description": "Optional business name printed on Data PINs."
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Optional UUID to prevent duplicate purchases on retry."
+                  }
+                },
+                "required": [
+                  "serviceId"
+                ]
+              },
+              "example": {
+                "serviceId": 101,
+                "quantity": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when fulfilled or pending."
+                    },
+                    "reference": {
+                      "type": "string",
+                      "description": "Transaction reference."
+                    },
+                    "pin": {
+                      "type": "string",
+                      "description": "Comma-separated PIN string."
+                    },
+                    "pins": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Array of individual PINs."
+                    },
+                    "newBalance": {
+                      "type": "number",
+                      "description": "Wallet balance after debit."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "status": "success",
+                  "statusLabel": "success",
+                  "reference": "PIN-API-9f1a...",
+                  "serviceName": "WAEC Result Checker",
+                  "quantity": 1,
+                  "amount": 3450,
+                  "pin": "1234-5678-9012",
+                  "pins": [
+                    "1234-5678-9012"
+                  ],
+                  "newBalance": 11550
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, insufficient balance, or upstream rejection (auto-refunded if debited)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Insufficient wallet balance."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict, idempotency conflict, or active identity modification lock",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Purchase idempotency conflict",
+                  "code": "IDEMPOTENCY_CONFLICT"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pins/recharge-cards/purchase": {
+      "post": {
+        "operationId": "recharge-cards-purchase",
+        "tags": [
+          "PINs & Recharge Cards"
+        ],
+        "summary": "Generate printable MTN, Airtel, Glo, or 9mobile recharge card ePINs with custom business branding.",
+        "description": "Generates 1–10 printable airtime recharge card ePINs per request with optional UUID idempotencyKey and automatic refund if upstream vending rejects.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": true,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/recharge-cards-purchase",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/recharge-cards-purchase.md",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "network": {
+                    "type": "string",
+                    "enum": [
+                      "MTN",
+                      "AIRTEL",
+                      "GLO",
+                      "9MOBILE"
+                    ],
+                    "description": "Target telecom network.",
+                    "example": "MTN"
+                  },
+                  "denomination": {
+                    "type": "number",
+                    "description": "Face value per card in NGN (100–10,000).",
+                    "example": 100
+                  },
+                  "quantity": {
+                    "type": "number",
+                    "description": "Number of cards (1–10).",
+                    "example": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Business name printed on the recharge vouchers.",
+                    "example": "Ufriends Telecom"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Optional UUID for safe retry."
+                  }
+                },
+                "required": [
+                  "network",
+                  "denomination",
+                  "name"
+                ]
+              },
+              "example": {
+                "network": "MTN",
+                "denomination": 100,
+                "quantity": 1,
+                "name": "Ufriends Telecom"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when cards generated or pending."
+                    },
+                    "reference": {
+                      "type": "string",
+                      "description": "Transaction reference."
+                    },
+                    "pins": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Array of generated ePIN voucher objects (pin, serial, network, denomination)."
+                    },
+                    "newBalance": {
+                      "type": "number",
+                      "description": "Updated wallet balance."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "status": "success",
+                  "reference": "EPIN-API-2d9f...",
+                  "amount": 100,
+                  "pins": [
+                    {
+                      "network": "MTN",
+                      "denomination": 100,
+                      "pin": "1234-5678-9012-1000",
+                      "serial": "SN-10001"
+                    }
+                  ],
+                  "newBalance": 14900
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, insufficient balance, or upstream rejection (auto-refunded if debited)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Minimum denomination is ₦100"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/virtual-accounts": {
+      "get": {
+        "operationId": "list-virtual-accounts",
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Retrieve all dedicated funding bank accounts assigned to your vendor wallet and available providers.",
+        "description": "Returns your KYC verification status, provisioned virtual bank accounts (PaymentPoint, Payrant, Monnify), and currently enabled providers. Returns an isolated mock account in Sandbox mode.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/list-virtual-accounts",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/list-virtual-accounts.md",
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when fetched."
+                    },
+                    "kycVerified": {
+                      "type": "boolean",
+                      "description": "Whether BVN/NIN KYC is completed."
+                    },
+                    "availableProviders": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Enabled virtual account providers."
+                    },
+                    "accounts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Provisioned bank account numbers & names."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "kycVerified": true,
+                  "availableProviders": [
+                    {
+                      "id": "PAYMENTPOINT",
+                      "name": "PaymentPoint",
+                      "enabled": true
+                    }
+                  ],
+                  "accounts": [
+                    {
+                      "provider": "PAYMENTPOINT",
+                      "bankName": "PALMPAY",
+                      "accountNumber": "6600123456",
+                      "accountName": "UFRIENDS VENDOR"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key (errorCode 4001 / 4002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Invalid API key",
+                  "errorCode": 4002
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "create-virtual-account",
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Provision a new dedicated Nigerian bank account (PaymentPoint or Payrant) for instant wallet funding.",
+        "description": "Requires completed account KYC (BVN/NIN verified) in Live mode and is protected by distributed creation locks and rate limits. Simulates account creation in Sandbox mode.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/create-virtual-account",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/create-virtual-account.md",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "PAYMENTPOINT",
+                      "PAYRANT"
+                    ],
+                    "description": "Target virtual account provider.",
+                    "example": "PAYMENTPOINT"
+                  }
+                }
+              },
+              "example": {
+                "provider": "PAYMENTPOINT"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when created."
+                    },
+                    "account": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Provisioned bankName, accountNumber, accountName, and provider."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "message": "PaymentPoint virtual account created successfully",
+                  "account": {
+                    "bankName": "PALMPAY",
+                    "accountNumber": "6600987654",
+                    "accountName": "UFRIENDS VENDOR",
+                    "provider": "PAYMENTPOINT"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "code": "KYC_REQUIRED",
+                  "message": "KYC verification is required before generating a virtual account."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bulk/jobs": {
+      "post": {
+        "operationId": "bulk-create-job",
+        "tags": [
+          "Bulk VTU"
+        ],
+        "summary": "Queue a batch of up to 1,000 airtime, data, cable, or electricity orders via JSON array or CSV upload.",
+        "description": "Accepts either application/json ({ items: [...] }) or multipart/form-data (CSV field \"file\"). Enforces max 1,000 rows, max 2 concurrent active jobs per account, and server-resolved pre-flight balance checks. Supports Sandbox simulation.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": true,
+        "x-wallet-debiting": true,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/bulk-create-job",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/bulk-create-job.md",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "description": "Array of batch items (service, phone, amount, variation_code, optional network/quantity).",
+                    "example": [
+                      {
+                        "service": "airtime",
+                        "phone": "08031234567",
+                        "amount": 100,
+                        "variation_code": "MTN-VTU"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              },
+              "example": {
+                "items": [
+                  {
+                    "service": "airtime",
+                    "phone": "08031234567",
+                    "amount": 100,
+                    "variation_code": "MTN-VTU"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when job queued."
+                    },
+                    "jobId": {
+                      "type": "number",
+                      "description": "Created BulkJob ID."
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "\"pending\" (live) or \"completed\" (sandbox)."
+                    },
+                    "totalRows": {
+                      "type": "number",
+                      "description": "Validated row count."
+                    },
+                    "statusUrl": {
+                      "type": "string",
+                      "description": "Polling URL (/api/v1/bulk/jobs/:jobId)."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "jobId": 84,
+                  "status": "pending",
+                  "totalRows": 2,
+                  "statusUrl": "/api/v1/bulk/jobs/84",
+                  "message": "Bulk job queued for processing."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, insufficient balance, or upstream rejection (auto-refunded if debited)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Batch validation errors found",
+                  "errors": [
+                    "Row 1: Airtime amount must be at least ₦100"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (errorCode 4029 — retry with exponential backoff)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "errorCode": 4029,
+                  "message": "Maximum of 2 concurrent active bulk jobs allowed."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bulk/jobs/{jobId}": {
+      "get": {
+        "operationId": "bulk-job-status",
+        "tags": [
+          "Bulk VTU"
+        ],
+        "summary": "Poll processing progress, success/pending/failed counts, and CSV result download URL for a bulk job.",
+        "description": "Requires a Live API key (sk_live_). Strictly verifies job ownership.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": false,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/bulk-job-status",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/bulk-job-status.md",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "description": "Numeric BulkJob ID.",
+            "schema": {
+              "type": "number",
+              "description": "Numeric BulkJob ID.",
+              "example": "84"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "description": "True when job found."
+                    },
+                    "job": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Progress counters (totalRows, processed, successful, pending, failed, status, downloadUrl)."
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "job": {
+                    "id": 84,
+                    "fileName": "api_batch.json",
+                    "totalRows": 2,
+                    "processed": 2,
+                    "successful": 2,
+                    "pending": 0,
+                    "failed": 0,
+                    "status": "completed",
+                    "downloadUrl": "/api/v1/bulk/jobs/84/download"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "errorCode": 4033,
+                  "message": "Sandbox keys (sk_test_) cannot access or modify live production resources. Use your live API key (sk_live_)."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource, plan, or report not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Bulk job not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bulk/jobs/{jobId}/download": {
+      "get": {
+        "operationId": "bulk-job-download",
+        "tags": [
+          "Bulk VTU"
+        ],
+        "summary": "Download the formula-safe CSV results report (references, statuses, tokens, PINs) for a completed bulk job.",
+        "description": "Requires a Live API key (sk_live_). Streams text/csv with formula-injection neutralization and strict directory containment.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-supports-sandbox": false,
+        "x-wallet-debiting": false,
+        "x-docs-url": "https://www.ufriends.com.ng/docs/api-reference/bulk-job-download",
+        "x-markdown-url": "https://www.ufriends.com.ng/docs/api-reference/bulk-job-download.md",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "description": "Numeric BulkJob ID.",
+            "schema": {
+              "type": "number",
+              "description": "Numeric BulkJob ID.",
+              "example": "84"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request succeeded",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — Vendor tier required, IP blocked, security hold, or Sandbox isolation (errorCode 4003–4005 / 4031–4033)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "errorCode": 4033,
+                  "message": "Sandbox keys (sk_test_) cannot access or modify live production resources. Use your live API key (sk_live_)."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource, plan, or report not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 1,
+                  "message": "Completed bulk job results not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "transaction.success": {
+      "post": {
+        "summary": "transaction.success",
+        "description": "Fired when an airtime, data, cable, electricity, or exam purchase is confirmed delivered. Signed via X-Ufriends-Signature header (HMAC-SHA256 hex digest of raw JSON request body using your webhook secretKey).",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "X-Ufriends-Signature",
+            "in": "header",
+            "required": true,
+            "description": "Hex-encoded HMAC-SHA256 signature computed over the raw JSON request body using your webhook secretKey.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookPayload"
+              },
+              "example": {
+                "event": "transaction.success",
+                "timestamp": "2026-12-29T12:00:00.000Z",
+                "isTest": true,
+                "data": {
+                  "reference": "TEST-TXN-EXAMPLE-001",
+                  "status": "success"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status within 10 seconds to acknowledge webhook receipt."
+          }
+        }
+      }
+    },
+    "transaction.failed": {
+      "post": {
+        "summary": "transaction.failed",
+        "description": "Fired when a purchase fails and the debited wallet amount is refunded. Signed via X-Ufriends-Signature header (HMAC-SHA256 hex digest of raw JSON request body using your webhook secretKey).",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "X-Ufriends-Signature",
+            "in": "header",
+            "required": true,
+            "description": "Hex-encoded HMAC-SHA256 signature computed over the raw JSON request body using your webhook secretKey.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookPayload"
+              },
+              "example": {
+                "event": "transaction.failed",
+                "timestamp": "2026-12-29T12:00:00.000Z",
+                "isTest": true,
+                "data": {
+                  "reference": "TEST-TXN-EXAMPLE-001",
+                  "status": "failed"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status within 10 seconds to acknowledge webhook receipt."
+          }
+        }
+      }
+    },
+    "identity.bvn.success": {
+      "post": {
+        "summary": "identity.bvn.success",
+        "description": "Fired when a BVN verification succeeds and the PDF slip URL is ready. Signed via X-Ufriends-Signature header (HMAC-SHA256 hex digest of raw JSON request body using your webhook secretKey).",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "X-Ufriends-Signature",
+            "in": "header",
+            "required": true,
+            "description": "Hex-encoded HMAC-SHA256 signature computed over the raw JSON request body using your webhook secretKey.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookPayload"
+              },
+              "example": {
+                "event": "identity.bvn.success",
+                "timestamp": "2026-12-29T12:00:00.000Z",
+                "isTest": true,
+                "data": {
+                  "reference": "TEST-TXN-EXAMPLE-001",
+                  "status": "success"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status within 10 seconds to acknowledge webhook receipt."
+          }
+        }
+      }
+    },
+    "identity.bvn.failed": {
+      "post": {
+        "summary": "identity.bvn.failed",
+        "description": "Fired when a BVN verification fails and the charge is auto-refunded. Signed via X-Ufriends-Signature header (HMAC-SHA256 hex digest of raw JSON request body using your webhook secretKey).",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "X-Ufriends-Signature",
+            "in": "header",
+            "required": true,
+            "description": "Hex-encoded HMAC-SHA256 signature computed over the raw JSON request body using your webhook secretKey.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookPayload"
+              },
+              "example": {
+                "event": "identity.bvn.failed",
+                "timestamp": "2026-12-29T12:00:00.000Z",
+                "isTest": true,
+                "data": {
+                  "reference": "TEST-TXN-EXAMPLE-001",
+                  "status": "failed"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status within 10 seconds to acknowledge webhook receipt."
+          }
+        }
+      }
+    },
+    "identity.nin.success": {
+      "post": {
+        "summary": "identity.nin.success",
+        "description": "Fired when a NIN verification succeeds and the PDF slip URL is ready. Signed via X-Ufriends-Signature header (HMAC-SHA256 hex digest of raw JSON request body using your webhook secretKey).",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "X-Ufriends-Signature",
+            "in": "header",
+            "required": true,
+            "description": "Hex-encoded HMAC-SHA256 signature computed over the raw JSON request body using your webhook secretKey.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookPayload"
+              },
+              "example": {
+                "event": "identity.nin.success",
+                "timestamp": "2026-12-29T12:00:00.000Z",
+                "isTest": true,
+                "data": {
+                  "reference": "TEST-TXN-EXAMPLE-001",
+                  "status": "success"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status within 10 seconds to acknowledge webhook receipt."
+          }
+        }
+      }
+    },
+    "identity.nin.failed": {
+      "post": {
+        "summary": "identity.nin.failed",
+        "description": "Fired when a NIN verification fails and the charge is auto-refunded. Signed via X-Ufriends-Signature header (HMAC-SHA256 hex digest of raw JSON request body using your webhook secretKey).",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "X-Ufriends-Signature",
+            "in": "header",
+            "required": true,
+            "description": "Hex-encoded HMAC-SHA256 signature computed over the raw JSON request body using your webhook secretKey.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookPayload"
+              },
+              "example": {
+                "event": "identity.nin.failed",
+                "timestamp": "2026-12-29T12:00:00.000Z",
+                "isTest": true,
+                "data": {
+                  "reference": "TEST-TXN-EXAMPLE-001",
+                  "status": "failed"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status within 10 seconds to acknowledge webhook receipt."
+          }
+        }
+      }
+    },
+    "manual_service.submitted": {
+      "post": {
+        "summary": "manual_service.submitted",
+        "description": "Fired when a manual service request (NIN/BVN modification, IPE, etc.) is queued. Signed via X-Ufriends-Signature header (HMAC-SHA256 hex digest of raw JSON request body using your webhook secretKey).",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "X-Ufriends-Signature",
+            "in": "header",
+            "required": true,
+            "description": "Hex-encoded HMAC-SHA256 signature computed over the raw JSON request body using your webhook secretKey.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookPayload"
+              },
+              "example": {
+                "event": "manual_service.submitted",
+                "timestamp": "2026-12-29T12:00:00.000Z",
+                "isTest": true,
+                "data": {
+                  "reference": "TEST-TXN-EXAMPLE-001",
+                  "status": "success"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status within 10 seconds to acknowledge webhook receipt."
+          }
+        }
+      }
+    },
+    "manual_service.completed": {
+      "post": {
+        "summary": "manual_service.completed",
+        "description": "Fired when a BVN retrieval or manual service completes with proof/slip ready. Signed via X-Ufriends-Signature header (HMAC-SHA256 hex digest of raw JSON request body using your webhook secretKey).",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "X-Ufriends-Signature",
+            "in": "header",
+            "required": true,
+            "description": "Hex-encoded HMAC-SHA256 signature computed over the raw JSON request body using your webhook secretKey.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookPayload"
+              },
+              "example": {
+                "event": "manual_service.completed",
+                "timestamp": "2026-12-29T12:00:00.000Z",
+                "isTest": true,
+                "data": {
+                  "reference": "TEST-TXN-EXAMPLE-001",
+                  "status": "success"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status within 10 seconds to acknowledge webhook receipt."
+          }
+        }
+      }
+    },
+    "manual_service.rejected": {
+      "post": {
+        "summary": "manual_service.rejected",
+        "description": "Fired when an admin rejects a manual service request and auto-refunds any debited amount. Signed via X-Ufriends-Signature header (HMAC-SHA256 hex digest of raw JSON request body using your webhook secretKey).",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "X-Ufriends-Signature",
+            "in": "header",
+            "required": true,
+            "description": "Hex-encoded HMAC-SHA256 signature computed over the raw JSON request body using your webhook secretKey.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookPayload"
+              },
+              "example": {
+                "event": "manual_service.rejected",
+                "timestamp": "2026-12-29T12:00:00.000Z",
+                "isTest": true,
+                "data": {
+                  "reference": "TEST-TXN-EXAMPLE-001",
+                  "status": "failed"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status within 10 seconds to acknowledge webhook receipt."
+          }
+        }
+      }
+    },
+    "test": {
+      "post": {
+        "summary": "test",
+        "description": "Sent when you invoke POST /api/v1/webhook/test to verify connectivity & HMAC verification. Signed via X-Ufriends-Signature header (HMAC-SHA256 hex digest of raw JSON request body using your webhook secretKey).",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "X-Ufriends-Signature",
+            "in": "header",
+            "required": true,
+            "description": "Hex-encoded HMAC-SHA256 signature computed over the raw JSON request body using your webhook secretKey.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookPayload"
+              },
+              "example": {
+                "event": "test",
+                "timestamp": "2026-12-29T12:00:00.000Z",
+                "isTest": true,
+                "data": {
+                  "reference": "TEST-TXN-EXAMPLE-001",
+                  "status": "success"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status within 10 seconds to acknowledge webhook receipt."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "API Key (sk_live_... or sk_test_...)",
+        "description": "Vendor API key passed as Authorization: Bearer sk_test_... (Sandbox, ₦0 debit) or Authorization: Bearer sk_live_... (Live Production). Never hardcode sk_live_ keys in source files or frontend bundles."
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "example": 1
+          },
+          "message": {
+            "type": "string",
+            "example": "Invalid API key"
+          },
+          "errorCode": {
+            "type": "integer",
+            "description": "Internal error codes: 4001 (API Key Required), 4002 (Invalid API Key), 4003 (Account Suspended), 4004 (Account Terminated), 4005 (Security Hold), 4031 (Vendor Tier Required), 4032 (Root Platform / IP Blocked), 4033 (Live Key Required), 4034 (Scoped Key Missing Permission), 4035 (Daily Spend Cap Exceeded), 4029 (Too Many Requests)"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "WebhookPayload": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "transaction.success",
+              "transaction.failed",
+              "identity.bvn.success",
+              "identity.bvn.failed",
+              "identity.nin.success",
+              "identity.nin.failed",
+              "manual_service.submitted",
+              "manual_service.completed",
+              "manual_service.rejected",
+              "test"
+            ]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isTest": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      }
+    }
+  }
+}
