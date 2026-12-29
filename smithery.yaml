@@ -1,0 +1,23 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      ufriendsApiKey:
+        type: string
+        title: Ufriends API Key (Optional)
+        description: Optional Sandbox (sk_test_...) or Scoped Live (sk_live_sc_...) key. Leave blank for zero-auth docs, schemas, and test fixtures.
+      allowLiveWrites:
+        type: boolean
+        title: Allow Live Wallet Writes
+        description: Keep false for sandbox-only safety. Set true only with a spend-capped sk_live_sc_ key.
+        default: false
+  commandFunction: |-
+    (config) => ({
+      command: 'npx',
+      args: ['-y', '@ufriends/mcp'],
+      env: {
+        ...(config.ufriendsApiKey ? { UFRIENDS_API_KEY: config.ufriendsApiKey } : {}),
+        ...(config.allowLiveWrites ? { UFRIENDS_ALLOW_LIVE_WRITES: 'true' } : {}),
+      },
+    })

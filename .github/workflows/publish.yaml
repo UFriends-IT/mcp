@@ -1,4 +1,4 @@
-name: Publish to npm
+name: Publish to npm & Official MCP Registry
 on:
   release:
     types: [published]
@@ -17,4 +17,16 @@ jobs:
           node-version: 24
       - run: npm ci || npm install
       - run: npm run build && npm test
-      - run: npm publish --access public --provenance
+      - name: Publish @ufriends/mcp to npm (OIDC)
+        run: npm publish --access public --provenance
+      - name: Wait for npm registry propagation
+        run: sleep 15
+      - name: Install mcp-publisher CLI
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          chmod +x mcp-publisher
+      - name: Validate & Publish to Official MCP Registry (OIDC)
+        run: |
+          ./mcp-publisher validate
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

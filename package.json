@@ -1,6 +1,7 @@
 {
   "name": "@ufriends/mcp",
-  "version": "1.0.1",
+  "version": "1.0.2",
+  "mcpName": "io.github.UFriends-IT/mcp",
   "description": "Official Model Context Protocol (MCP) server for Ufriends Developer API v1 — Nigerian VTU, Cheap Data, Airtime, Bills, NIN/BVN Identity Verification & Sandbox Testing (stdio + hosted Streamable HTTP)",
   "keywords": [
     "mcp",
@@ -18,7 +19,7 @@
   "homepage": "https://www.ufriends.com.ng/docs/ai-integration",
   "repository": {
     "type": "git",
-    "url": "https://github.com/UFriends-IT/mcp.git"
+    "url": "git+https://github.com/UFriends-IT/mcp.git"
   },
   "license": "MIT",
   "author": "Ufriends IT <support@ufriends.com.ng>",
