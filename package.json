@@ -1,6 +1,6 @@
 {
   "name": "@ufriends/mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Official Model Context Protocol (MCP) server for Ufriends Developer API v1 — Nigerian VTU, Cheap Data, Airtime, Bills, NIN/BVN Identity Verification & Sandbox Testing (stdio + hosted Streamable HTTP)",
   "keywords": [
     "mcp",
